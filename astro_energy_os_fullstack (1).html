@@ -1,0 +1,968 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#c9a84c;--gold2:#e8c97a;--ink:#1a0a2e;--ink2:#2d1b4e;
+  --dawn:#fdf6ee;--mist:#f8f4f0;--mist2:#ede6d8;
+  --teal:#1e8a6e;--rose:#903058;--saffron:#b85c0a;
+  --text:#2d1b4e;--muted:#8a7a6a;--border:rgba(201,168,76,0.22);
+}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--dawn);color:var(--text);font-size:15px;line-height:1.6;}
+.app{max-width:820px;margin:0 auto;padding:.5rem 1rem 6rem;position:relative;z-index:1;}
+
+/* atmosphere */
+.sunrise{position:fixed;top:0;left:0;right:0;height:260px;background:linear-gradient(180deg,#ffd08860 0%,#ffb04038 40%,transparent 100%);pointer-events:none;z-index:0;}
+.sun{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#ffe88065 0%,#ffb84038 50%,transparent 70%);pointer-events:none;z-index:0;animation:sunpulse 5s ease-in-out infinite;}
+@keyframes sunpulse{0%,100%{opacity:.4;transform:translateX(-50%) scale(1);}50%{opacity:.6;transform:translateX(-50%) scale(1.14);}}
+.buddha{position:fixed;top:0;left:50%;transform:translateX(-50%);font-size:96px;opacity:.03;pointer-events:none;z-index:0;}
+
+/* screens */
+.screen{display:none;animation:fu .4s ease;}
+.screen.active{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* logo */
+.logo{text-align:center;padding:1.2rem 0 .6rem;}
+.logo-icon{font-size:28px;opacity:.6;margin-bottom:3px;}
+.logo-title{font-family:'Cinzel',serif;font-size:17px;font-weight:600;letter-spacing:4px;color:var(--ink);}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:2px;font-style:italic;margin-bottom:6px;}
+.music-btn{background:rgba(201,168,76,.1);border:.5px solid var(--border);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:11px;color:var(--muted);font-family:'Cinzel',serif;transition:all .2s;}
+.music-btn.on{background:var(--ink);color:var(--gold2);}
+
+/* model selector */
+.model-bar{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;margin-bottom:.7rem;flex-wrap:wrap;border:.5px solid var(--border);background:rgba(255,252,245,.8);}
+.model-label{font-size:10px;letter-spacing:1px;font-family:'Cinzel',serif;color:var(--muted);flex-shrink:0;}
+.model-chip{padding:4px 10px;border:.5px solid var(--border);border-radius:14px;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'Cinzel',serif;}
+.model-chip:hover,.model-chip.sel{background:var(--ink);color:var(--gold2);border-color:var(--ink);}
+.provider-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;}
+
+/* cards */
+.card{background:rgba(255,252,245,.93);border:.5px solid var(--border);border-radius:14px;padding:1.1rem;margin-bottom:.8rem;}
+.card-title{font-family:'Cinzel',serif;font-size:12px;font-weight:500;color:var(--ink);letter-spacing:1.5px;margin-bottom:.8rem;display:flex;align-items:center;gap:6px;}
+.divider{border:none;border-top:.5px solid var(--border);margin:.65rem 0;}
+
+/* forms */
+input,select,textarea{width:100%;padding:8px 12px;border:.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Crimson Pro',serif;background:rgba(255,252,245,.85);color:var(--text);outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+.fl{display:flex;align-items:center;gap:8px;}
+.fg{margin-bottom:.75rem;}
+.fl2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.lbl{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:3px;display:block;}
+
+/* buttons */
+.btn-p{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border-radius:10px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1.5px;cursor:pointer;border:none;background:var(--ink);color:var(--gold2);transition:all .2s;}
+.btn-p:hover{background:var(--ink2);transform:translateY(-1px);}
+.btn-p:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--ink);}
+.btn-sm{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:8px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;cursor:pointer;border:.5px solid var(--border);background:transparent;color:var(--text);transition:all .2s;}
+.btn-sm:hover{background:var(--ink);color:var(--gold2);}
+
+/* nav */
+.bnav{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);width:calc(100% - 1rem);max-width:820px;display:flex;background:rgba(255,252,245,.97);border:.5px solid var(--border);border-radius:14px;overflow-x:auto;z-index:50;}
+.nb{flex:1;min-width:46px;padding:7px 2px;border:none;background:transparent;cursor:pointer;font-family:'Cinzel',serif;font-size:8px;letter-spacing:.3px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1.5px;transition:all .2s;line-height:1.2;}
+.nb svg{width:14px;height:14px;}
+.nb.on{background:var(--ink);color:var(--gold2);}
+
+/* alerts */
+.al{padding:7px 11px;border-radius:8px;font-size:12px;margin-bottom:.65rem;line-height:1.5;border:.5px solid;}
+.al-g{background:#faeeda;color:#633806;border-color:#fac775;}
+.al-i{background:#e6f1fb;color:#0c447c;border-color:#b5d4f4;}
+.al-s{background:#eaf3de;color:#3b6d11;border-color:#c0dd97;}
+.al-r{background:#fcebeb;color:#a32d2d;border-color:#f7c1c1;}
+
+/* badges */
+.bdg{display:inline-block;padding:2px 6px;border-radius:8px;font-size:9px;}
+.b-ok{background:#eaf3de;color:#3b6d11;}
+.b-bl{background:#fcebeb;color:#a32d2d;}
+.b-lo{background:#faeeda;color:#854f0b;}
+
+/* chakra bars */
+.ch-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.ch-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ch-name{font-size:11px;width:72px;flex-shrink:0;color:var(--muted);}
+.ch-track{flex:1;height:4px;background:var(--mist2);border-radius:2px;overflow:hidden;}
+.ch-fill{height:100%;border-radius:2px;transition:width 1.3s ease;}
+
+/* score circle */
+.sc-wrap{display:flex;align-items:center;justify-content:center;gap:1.3rem;padding:.25rem 0;}
+.sc{position:relative;width:88px;height:88px;flex-shrink:0;}
+.sc svg{width:88px;height:88px;}
+.sc-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.sc-num{font-family:'Cinzel',serif;font-size:22px;font-weight:600;color:var(--ink);}
+.sc-lbl{font-size:8px;color:var(--muted);letter-spacing:1px;}
+
+/* sound player */
+.sp{background:var(--ink);border-radius:11px;padding:.8rem .9rem;color:white;display:flex;align-items:center;gap:.8rem;margin-top:.4rem;}
+.hz-big{font-family:'Cinzel',serif;font-size:17px;color:var(--gold2);}
+.hz-sub{font-size:10px;color:rgba(255,255,255,.5);}
+.fb{display:flex;gap:2px;align-items:flex-end;height:15px;margin-top:4px;}
+.fb-bar{width:3px;background:var(--gold);border-radius:2px;opacity:.55;}
+.play-btn{width:36px;height:36px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:transform .2s;color:var(--ink);}
+.play-btn:hover{transform:scale(1.1);}
+.fchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;}
+.fchip{padding:3px 8px;border:.5px solid var(--border);border-radius:12px;font-size:10px;cursor:pointer;transition:all .2s;}
+.fchip:hover,.fchip.sel{background:var(--ink);color:var(--gold2);}
+
+/* chat */
+.chat-box{height:220px;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:5px;margin-bottom:8px;border:.5px solid var(--border);border-radius:9px;background:rgba(255,252,245,.6);}
+.chat-box::-webkit-scrollbar{width:2px;}
+.chat-box::-webkit-scrollbar-thumb{background:var(--border);}
+.mu{max-width:83%;border-radius:10px;padding:7px 11px;font-size:12px;line-height:1.5;background:var(--ink);color:white;align-self:flex-end;border-bottom-right-radius:3px;}
+.ma{max-width:83%;border-radius:10px;padding:7px 11px;font-size:12px;line-height:1.5;background:white;color:var(--text);align-self:flex-start;border:.5px solid var(--border);border-bottom-left-radius:3px;}
+.ma.streaming{border-color:var(--gold);}
+.dot{width:5px;height:5px;background:var(--muted);border-radius:50%;animation:dp 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,80%,100%{opacity:.3;transform:scale(.8);}40%{opacity:1;transform:scale(1.1);}}
+.chat-row{display:flex;gap:6px;}
+.chat-row input{flex:1;}
+.sbtn{background:var(--ink);color:var(--gold2);border:none;border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px;}
+.sbtn:hover{background:var(--ink2);}
+
+/* qpills */
+.qpills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.qp{padding:3px 9px;border:.5px solid var(--border);border-radius:14px;font-size:10px;cursor:pointer;transition:all .2s;font-family:'Crimson Pro',serif;}
+.qp:hover{background:var(--ink);color:var(--gold2);}
+
+/* dasha */
+.dasha-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:.5px solid var(--mist2);}
+.dasha-p{font-family:'Cinzel',serif;font-size:11px;color:var(--ink);width:72px;flex-shrink:0;}
+.dasha-track{flex:1;height:6px;background:var(--mist2);border-radius:3px;overflow:hidden;}
+.dasha-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+
+/* breath */
+.borb{width:70px;height:70px;border-radius:50%;background:var(--mist2);border:1.5px solid var(--border);margin:0 auto .75rem;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);cursor:pointer;font-family:'Cinzel',serif;transition:transform 3.5s ease,background 3.5s ease;user-select:none;}
+
+/* model perf badge */
+.model-perf{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;font-size:11px;margin-top:5px;border:.5px solid var(--border);background:rgba(255,252,245,.7);}
+.perf-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* compare table */
+.cmp-row{display:grid;grid-template-columns:120px repeat(var(--cols,4),1fr);gap:0;border-bottom:.5px solid var(--mist2);align-items:center;}
+.cmp-cell{padding:6px 8px;font-size:11px;border-right:.5px solid var(--mist2);}
+.cmp-cell:last-child{border-right:none;}
+.cmp-hdr{font-family:'Cinzel',serif;font-size:10px;color:var(--muted);letter-spacing:.5px;}
+.cmp-active{background:rgba(201,168,76,.08);}
+
+/* auth */
+.auth-wrap{background:rgba(255,252,245,.95);border:.5px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center;}
+.google-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:white;border:.5px solid #ddd;border-radius:9px;cursor:pointer;font-size:12px;font-family:'Cinzel',serif;letter-spacing:1px;color:#333;transition:all .2s;margin-bottom:.75rem;}
+.google-btn:hover{background:#f5f5f5;}
+.or-line{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin:.6rem 0;}
+.or-line::before,.or-line::after{content:'';flex:1;height:.5px;background:var(--border);}
+
+/* ubar */
+.ubar{display:flex;align-items:center;gap:7px;padding:6px 10px;background:rgba(201,168,76,.08);border:.5px solid var(--border);border-radius:9px;margin-bottom:.75rem;}
+.u-av{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:11px;flex-shrink:0;}
+
+/* plans */
+.plan-card{flex:1;border:.5px solid var(--border);border-radius:11px;padding:10px;min-width:0;}
+.plan-card.featured{border:1.5px solid var(--gold);}
+
+/* tab bar */
+.tab-bar{display:flex;border-bottom:.5px solid var(--border);margin-bottom:.75rem;overflow-x:auto;}
+.tab{padding:5px 11px;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-family:'Cinzel',serif;transition:all .2s;white-space:nowrap;}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold);}
+
+/* global loader */
+.gloader{display:none;position:fixed;inset:0;background:rgba(26,10,46,.82);flex-direction:column;align-items:center;justify-content:center;z-index:999;}
+.gloader.show{display:flex;}
+.spinner{width:38px;height:38px;border:2px solid rgba(201,168,76,.25);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:.7rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-msg{font-family:'Cinzel',serif;font-size:11px;color:var(--gold2);letter-spacing:2px;}
+.section-label{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:.4rem;}
+</style>
+
+<div class="gloader" id="gl"><div class="spinner"></div><div class="load-msg" id="glmsg">Consulting the cosmos...</div></div>
+<div class="sunrise"></div><div class="sun"></div><div class="buddha">☸</div>
+
+<div class="app">
+<div class="logo">
+  <div class="logo-icon">☸</div>
+  <div class="logo-title">✦ ASTRO ENERGY OS ✦</div>
+  <div class="logo-sub">AI-powered personal energy &amp; wellness oracle</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+    <button class="music-btn" id="mbtn" onclick="toggleMusic()">♪ Meditation Music</button>
+    <span style="font-size:10px;color:var(--muted);font-style:italic;" id="mlbl">432 Hz · off</span>
+  </div>
+</div>
+
+<!-- MODEL SELECTOR (shown after auth) -->
+<div id="model-selector-wrap" style="display:none;">
+  <div class="model-bar" id="model-bar">
+    <span class="model-label">AI Model:</span>
+  </div>
+</div>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div class="screen active" id="s-auth">
+  <div class="auth-wrap">
+    <div style="font-size:22px;opacity:.6;margin-bottom:.4rem;">☸</div>
+    <div style="font-family:'Cinzel',serif;font-size:16px;color:var(--ink);margin-bottom:.3rem;">Begin Your Journey</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:1.2rem;font-style:italic;">Sign in to save your cosmic blueprint</div>
+    <button class="google-btn" onclick="googleSignIn()">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <div class="or-line">or</div>
+    <div style="max-width:280px;margin:0 auto;text-align:left;">
+      <div class="fg"><label class="lbl">Name</label><input id="a-name" placeholder="Your full name"/></div>
+      <div class="fg"><label class="lbl">Email</label><input type="email" id="a-email" placeholder="you@email.com"/></div>
+      <div class="fg"><label class="lbl">Password</label><input type="password" id="a-pw" placeholder="8+ characters" onkeydown="if(event.key==='Enter')emailSignIn()"/></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-p" onclick="emailSignIn()">Sign In</button>
+        <button class="btn-p" style="background:var(--ink2);" onclick="emailRegister()">Register</button>
+      </div>
+    </div>
+    <p style="margin-top:.8rem;font-size:10px;color:var(--muted);font-style:italic;">Wellness tool only · Not medical advice</p>
+  </div>
+</div>
+
+<!-- ═══ ONBOARD SCREEN ═══ -->
+<div class="screen" id="s-ob">
+  <div id="ub-ob"></div>
+  <div class="card">
+    <div class="card-title"><span>✦</span> Birth Chart Initiation</div>
+    <div class="al al-g" id="ob-sign-info">Your Sun sign will be precisely calculated from your date of birth.</div>
+    <div class="fg"><label class="lbl">Full Name</label><input id="in-name" placeholder="Your full name"/></div>
+    <div class="fl2">
+      <div><label class="lbl">Date of Birth</label><input type="date" id="in-dob" oninput="updateSignPreview()"/></div>
+      <div><label class="lbl">Time of Birth</label><input type="time" id="in-tob"/></div>
+    </div>
+    <div class="fg"><label class="lbl">Place of Birth</label><input id="in-pob" placeholder="City, Country"/></div>
+    <div class="fl2">
+      <div><label class="lbl">Mood Today</label>
+        <select id="in-mood"><option value="">Select...</option><option>Anxious</option><option>Drained</option><option>Scattered</option><option>Neutral</option><option>Calm</option><option>Energised</option></select></div>
+      <div><label class="lbl">Sleep Quality</label>
+        <select id="in-sleep"><option value="">Select...</option><option>Poor</option><option>Average</option><option>Good</option><option>Excellent</option></select></div>
+    </div>
+    <div class="fg"><label class="lbl">Physical Symptom (optional)</label>
+      <select id="in-symptom"><option value="">None</option><option>Headache</option><option>Anxiety</option><option>Back Pain</option><option>Fatigue</option><option>Insomnia</option><option>Digestion</option></select></div>
+    <button class="btn-p btn-g" onclick="startAnalysis()" id="ob-btn">✦ Reveal My Cosmic Blueprint</button>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="screen" id="s-dash">
+  <div id="ub-dash"></div>
+  <div class="card">
+    <div class="card-title"><span>☀</span> Today's Energy Report</div>
+    <div class="sc-wrap">
+      <div class="sc">
+        <svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="37" fill="none" stroke="#ede6d8" stroke-width="7"/><circle cx="44" cy="44" r="37" fill="none" stroke="#c9a84c" stroke-width="7" stroke-dasharray="232" stroke-dashoffset="58" stroke-linecap="round" transform="rotate(-90 44 44)" id="sarc"/></svg>
+        <div class="sc-inner"><span class="sc-num" id="snum">--</span><span class="sc-lbl">ENERGY</span></div>
+      </div>
+      <div style="flex:1;" id="pstats"></div>
+    </div>
+    <div id="model-badge" style="margin-top:6px;"></div>
+    <div class="divider"></div>
+    <div id="moon-sec"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◎</span> Chakra Mandala &amp; Status</div>
+    <div style="display:flex;justify-content:center;margin-bottom:.5rem;">
+      <svg id="mandala" viewBox="0 0 240 240" width="200" height="200"></svg>
+    </div>
+    <div id="cbars"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◈</span> Vedic Dasha Periods</div>
+    <div class="al al-i" id="dasha-ctx"></div>
+    <div id="dasha-bars"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>✿</span> Today's Healing Path</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:.7rem;" id="rec-grid"></div>
+    <button class="btn-p btn-g" onclick="nav(1)">✦ Begin Healing Session</button>
+  </div>
+  <div id="nav-dash"></div>
+</div>
+
+<!-- ═══ HEALING ═══ -->
+<div class="screen" id="s-heal">
+  <div class="card">
+    <div class="card-title"><span>🔊</span> Sound Frequency Therapy</div>
+    <div class="sp">
+      <div style="flex:1;">
+        <div class="hz-big" id="hz-d">528 Hz</div>
+        <div class="hz-sub" id="hz-n">DNA Repair — Heart</div>
+        <div class="fb" id="fb"><div class="fb-bar" style="height:7px"></div><div class="fb-bar" style="height:13px"></div><div class="fb-bar" style="height:9px"></div><div class="fb-bar" style="height:17px"></div><div class="fb-bar" style="height:11px"></div><div class="fb-bar" style="height:7px"></div><div class="fb-bar" style="height:15px"></div></div>
+      </div>
+      <button class="play-btn" id="pbtn" onclick="togglePlay()">▶</button>
+    </div>
+    <div class="fchips" id="fchips"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>🌸</span> Flower Remedies</div>
+    <div class="tab-bar"><div class="tab on" onclick="flowerTab(this,'indian')">Indian</div><div class="tab" onclick="flowerTab(this,'bach')">Bach Remedies</div></div>
+    <div id="flower-content"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>✋</span> Touch Therapy</div>
+    <div id="touch-guide"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◯</span> 4-7-8 Breathing</div>
+    <div style="text-align:center;padding:.4rem 0;">
+      <div class="borb" id="borb" onclick="startBreath()">Tap</div>
+      <div id="btxt" style="font-size:11px;color:var(--muted);">Tap to begin guided breathing</div>
+    </div>
+  </div>
+  <div id="nav-heal"></div>
+</div>
+
+<!-- ═══ ACUPRESSURE ═══ -->
+<div class="screen" id="s-acu">
+  <div class="card">
+    <div class="card-title"><span>◉</span> Acupressure Therapy</div>
+    <div class="al al-i">Select your symptom to see targeted pressure points</div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.75rem;" id="acu-syms"></div>
+    <div id="acu-body"></div>
+    <div id="acu-detail"></div>
+  </div>
+  <div class="card" id="acu-chat-wrap" style="display:none;">
+    <div class="card-title"><span>✦</span> Acupressure Oracle</div>
+    <div class="qpills" id="acu-qp"></div>
+    <div class="chat-box" id="acu-chat"></div>
+    <div class="chat-row"><input id="acu-inp" placeholder="Ask about points, technique..." onkeydown="if(event.key==='Enter')acuSend()"/><button class="sbtn" onclick="acuSend()">→</button></div>
+  </div>
+  <div id="nav-acu"></div>
+</div>
+
+<!-- ═══ SUJOK ═══ -->
+<div class="screen" id="s-sujok">
+  <div class="card">
+    <div class="card-title"><span>✋</span> Su Jok Therapy</div>
+    <div class="al al-g">The hand mirrors the entire body. Tap any zone to explore treatment &amp; seed therapy.</div>
+    <div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:start;">
+      <svg viewBox="0 0 170 290" width="100%" style="display:block;">
+        <g onclick="pickSujok('thumb')" style="cursor:pointer;" id="sz-thumb"><ellipse cx="26" cy="49" rx="15" ry="25" fill="#f5e4a8" stroke="#c9a84c" stroke-width=".8"/><circle cx="26" cy="33" r="3" fill="rgba(201,168,76,.4)" stroke="#c9a84c" stroke-width=".6"/><circle cx="26" cy="49" r="2.5" fill="rgba(201,168,76,.3)" stroke="#c9a84c" stroke-width=".6"/><circle cx="26" cy="63" r="2.5" fill="rgba(201,168,76,.2)" stroke="#c9a84c" stroke-width=".6"/><text x="26" y="82" text-anchor="middle" font-size="7" fill="#633806" font-family="Cinzel,serif">Head</text></g>
+        <g onclick="pickSujok('index')" style="cursor:pointer;" id="sz-index"><rect x="49" y="20" width="18" height="60" rx="9" fill="#faeeda" stroke="#c9a84c" stroke-width=".8"/><circle cx="58" cy="31" r="2.5" fill="rgba(201,168,76,.35)" stroke="#c9a84c" stroke-width=".6"/><circle cx="58" cy="46" r="2.5" fill="rgba(201,168,76,.25)" stroke="#c9a84c" stroke-width=".6"/><circle cx="58" cy="61" r="2.5" fill="rgba(201,168,76,.15)" stroke="#c9a84c" stroke-width=".6"/><text x="58" y="89" text-anchor="middle" font-size="7" fill="#633806" font-family="Cinzel,serif">Spine</text></g>
+        <g onclick="pickSujok('middle')" style="cursor:pointer;" id="sz-middle"><rect x="73" y="13" width="18" height="68" rx="9" fill="#f5c4b3" stroke="#c9a84c" stroke-width=".8"/><circle cx="82" cy="24" r="2.5" fill="rgba(201,168,76,.4)" stroke="#c9a84c" stroke-width=".6"/><circle cx="82" cy="40" r="2.5" fill="rgba(201,168,76,.28)" stroke="#c9a84c" stroke-width=".6"/><circle cx="82" cy="57" r="2.5" fill="rgba(201,168,76,.18)" stroke="#c9a84c" stroke-width=".6"/><text x="82" y="90" text-anchor="middle" font-size="7" fill="#712b13" font-family="Cinzel,serif">Heart</text></g>
+        <g onclick="pickSujok('ring')" style="cursor:pointer;" id="sz-ring"><rect x="97" y="18" width="18" height="63" rx="9" fill="#c0dd97" stroke="#639922" stroke-width=".8"/><circle cx="106" cy="29" r="2.5" fill="rgba(99,153,34,.3)" stroke="#639922" stroke-width=".6"/><circle cx="106" cy="44" r="2.5" fill="rgba(99,153,34,.22)" stroke="#639922" stroke-width=".6"/><circle cx="106" cy="60" r="2.5" fill="rgba(99,153,34,.14)" stroke="#639922" stroke-width=".6"/><text x="106" y="90" text-anchor="middle" font-size="7" fill="#27500a" font-family="Cinzel,serif">Liver</text></g>
+        <g onclick="pickSujok('pinky')" style="cursor:pointer;" id="sz-pinky"><rect x="121" y="27" width="16" height="54" rx="8" fill="#b5d4f4" stroke="#378add" stroke-width=".8"/><circle cx="129" cy="38" r="2" fill="rgba(55,138,221,.3)" stroke="#378add" stroke-width=".6"/><circle cx="129" cy="52" r="2" fill="rgba(55,138,221,.22)" stroke="#378add" stroke-width=".6"/><circle cx="129" cy="67" r="2" fill="rgba(55,138,221,.14)" stroke="#378add" stroke-width=".6"/><text x="129" y="90" text-anchor="middle" font-size="7" fill="#0c447c" font-family="Cinzel,serif">Repro</text></g>
+        <rect x="25" y="93" width="120" height="76" rx="10" fill="#f8f4f0" stroke="#c9a84c" stroke-width=".8"/>
+        <text x="85" y="128" text-anchor="middle" font-size="7" fill="#8a7a6a" font-family="Cinzel,serif">Palm — Abdomen</text>
+        <g onclick="pickSujok('palm')" style="cursor:pointer;"><rect x="25" y="93" width="120" height="76" rx="10" fill="transparent"/></g>
+        <rect x="48" y="169" width="74" height="75" rx="5" fill="#f5e4c0" stroke="#c9a84c" stroke-width=".8"/>
+        <text x="85" y="205" text-anchor="middle" font-size="7" fill="#8a7a6a" font-family="Cinzel,serif">Wrist — Pelvis</text>
+        <g onclick="pickSujok('wrist')" style="cursor:pointer;"><rect x="48" y="169" width="74" height="75" rx="5" fill="transparent"/></g>
+      </svg>
+      <div id="sj-info"><div style="padding-top:.5rem;font-size:12px;color:var(--muted);font-style:italic;">Tap any zone on the hand to explore the body correspondence and seed therapy instructions.</div></div>
+    </div>
+  </div>
+  <div class="card" id="sj-chat-wrap" style="display:none;">
+    <div class="card-title"><span>✦</span> Su Jok Oracle</div>
+    <div class="qpills" id="sj-qp"></div>
+    <div class="chat-box" id="sj-chat"></div>
+    <div class="chat-row"><input id="sj-inp" placeholder="Ask about seed placement, color therapy..." onkeydown="if(event.key==='Enter')sjSend()"/><button class="sbtn" onclick="sjSend()">→</button></div>
+  </div>
+  <div id="nav-sujok"></div>
+</div>
+
+<!-- ═══ DREAMS ═══ -->
+<div class="screen" id="s-dream">
+  <div class="card">
+    <div class="card-title"><span>☽</span> Dream Journal</div>
+    <div class="al al-i">AI-powered spiritual interpretation aligned with your birth chart</div>
+    <div class="fg"><label class="lbl">Dream Title</label><input id="dt" placeholder="Name your dream..."/></div>
+    <div class="fg"><label class="lbl">Describe Your Dream</label><textarea id="dd" rows="4" placeholder="Describe symbols, feelings, colours, people..."></textarea></div>
+    <div class="fl2">
+      <div><label class="lbl">Mood on Waking</label><select id="dm"><option value="">Select...</option><option>Peaceful</option><option>Anxious</option><option>Joyful</option><option>Confused</option><option>Sad</option><option>Energised</option></select></div>
+      <div><label class="lbl">Vividness</label><select id="dv"><option value="">Select...</option><option>Faint</option><option>Moderate</option><option>Very vivid</option><option>Lucid</option></select></div>
+    </div>
+    <button class="btn-p btn-g" onclick="interpretDream()">✦ Interpret This Dream</button>
+  </div>
+  <div class="card" id="dream-result" style="display:none;">
+    <div class="card-title"><span>✦</span> Interpretation</div>
+    <div id="dream-interp"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◈</span> Dream History</div>
+    <div id="dream-hist"></div>
+  </div>
+  <div id="nav-dream"></div>
+</div>
+
+<!-- ═══ ORACLE ═══ -->
+<div class="screen" id="s-chat">
+  <div class="card">
+    <div class="card-title"><span>✦</span> Energy Oracle</div>
+    <div class="al al-i" id="oracle-ctx">Loading your profile...</div>
+    <div class="qpills" id="chat-qp"></div>
+    <div class="chat-box" id="main-chat"></div>
+    <div class="chat-row"><input id="chat-inp" placeholder="Ask about energy, planets, chakras..." onkeydown="if(event.key==='Enter')chatSend()"/><button class="sbtn" onclick="chatSend()">→</button></div>
+  </div>
+  <div id="nav-chat"></div>
+</div>
+
+<!-- ═══ MODEL COMPARE ═══ -->
+<div class="screen" id="s-compare">
+  <div class="card">
+    <div class="card-title"><span>⚡</span> AI Model Comparison</div>
+    <div class="al al-i">Run the same spiritual query across all available models and compare responses side by side.</div>
+    <div class="fg"><label class="lbl">Question to Compare</label>
+      <select id="cmp-q" style="margin-bottom:6px;">
+        <option>What healing practice suits me most today?</option>
+        <option>Explain my primary chakra imbalance</option>
+        <option>What does my ruling planet say today?</option>
+        <option>Best crystal for my current energy</option>
+        <option>Daily mantra for my sign</option>
+      </select>
+    </div>
+    <div class="fg"><label class="lbl">Models to Compare</label>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;" id="cmp-model-sel"></div>
+    </div>
+    <button class="btn-p btn-g" onclick="runComparison()" id="cmp-btn">⚡ Compare Models</button>
+  </div>
+  <div class="card" id="cmp-results" style="display:none;">
+    <div class="card-title"><span>◈</span> Comparison Results</div>
+    <div id="cmp-content"></div>
+  </div>
+  <div id="nav-compare"></div>
+</div>
+
+<!-- ═══ PROGRESS ═══ -->
+<div class="screen" id="s-prog">
+  <div class="card">
+    <div class="card-title"><span>◈</span> Healing Journey</div>
+    <div class="tab-bar"><div class="tab on" onclick="progTab(this,'week')">Week</div><div class="tab" onclick="progTab(this,'month')">Month</div><div class="tab" onclick="progTab(this,'all')">All Time</div></div>
+    <div id="prog-chart"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:.7rem;" id="prog-stats"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◎</span> Chakra Log</div>
+    <div id="ch-log"></div>
+  </div>
+  <div id="nav-prog"></div>
+</div>
+
+<!-- ═══ PLANS ═══ -->
+<div class="screen" id="s-plans">
+  <div class="card">
+    <div class="card-title"><span>✦</span> Plans</div>
+    <div class="al al-s">Multi-model AI access is available on all plans during beta.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="plan-card"><div style="font-size:18px;margin-bottom:4px;">☽</div><div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);margin-bottom:3px;">Free — Seeker</div><div style="font-size:11px;color:var(--muted);line-height:1.5;">Birth chart · Chakras · Sound · 5 AI questions/day</div><span style="display:inline-block;margin-top:5px;padding:2px 8px;border-radius:7px;font-size:9px;background:#eaf3de;color:#3b6d11;" id="free-badge">Active</span></div>
+      <div class="plan-card featured"><div style="font-size:18px;margin-bottom:4px;">☀</div><div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);margin-bottom:3px;">Pro · $9/mo</div><div style="font-size:11px;color:var(--muted);line-height:1.5;">Unlimited AI · All models · Dream journal · Su Jok · Rituals · Analytics</div><button class="btn-sm" style="margin-top:6px;" onclick="alert('Connect Stripe to activate billing')">Upgrade ✦</button></div>
+      <div class="plan-card"><div style="font-size:18px;margin-bottom:4px;">☸</div><div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);margin-bottom:3px;">Healer · $29/mo</div><div style="font-size:11px;color:var(--muted);line-height:1.5;">Multi-client · Practitioner dashboard · PDF export · API</div><button class="btn-sm" style="margin-top:6px;" onclick="alert('Connect Stripe')">Upgrade ✦</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◉</span> Settings</div>
+    <div id="ub-settings"></div>
+    <div class="divider"></div>
+    <div class="section-label">AI Model Keys</div>
+    <div class="al al-i" style="font-size:11px;">Add API keys below to unlock additional AI models. Keys are stored in your browser only — never sent to our servers.</div>
+    <div id="api-key-settings"></div>
+    <div class="divider"></div>
+    <div class="section-label">Actions</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button class="btn-sm" onclick="exportProfile()">Export Profile</button>
+      <button class="btn-sm" onclick="rerunAnalysis()">Re-run Analysis</button>
+      <button class="btn-sm" style="border-color:#f7c1c1;color:#a32d2d;" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+  <div id="nav-plans"></div>
+</div>
+
+</div><!-- /app -->
+
+<nav class="bnav" id="main-nav"></nav>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const CHAKRAS=[{n:"Crown",c:"#7b3fa0",hz:963},{n:"Third Eye",c:"#6b4fc8",hz:852},{n:"Throat",c:"#3d6eb8",hz:741},{n:"Heart",c:"#2e9e6b",hz:528},{n:"Solar",c:"#d4a017",hz:417},{n:"Sacral",c:"#e05c3a",hz:396},{n:"Root",c:"#8b3a3a",hz:396}];
+const FREQS=[{hz:396,n:"Liberation — Root"},{hz:417,n:"Transformation — Solar"},{hz:528,n:"DNA Repair — Heart"},{hz:639,n:"Connection"},{hz:741,n:"Expression — Throat"},{hz:852,n:"Intuition — Third Eye"},{hz:963,n:"Divine — Crown"}];
+const BACH=[{n:"Rock Rose",e:"Terror/panic",d:"4 drops — courage in extreme fear"},{n:"Mimulus",e:"Known fears",d:"Morning drops — quiets anxiety"},{n:"Cherry Plum",e:"Fear of losing control",d:"Breathe with bottle — self-trust"},{n:"Aspen",e:"Vague unknown fears",d:"Evening drops — grounds dread"},{n:"Olive",e:"Complete exhaustion",d:"Evening — restores vitality"},{n:"White Chestnut",e:"Unwanted thoughts",d:"Before sleep — calms mind"},{n:"Mustard",e:"Deep gloom, no cause",d:"Morning & evening — lifts sadness"},{n:"Star of Bethlehem",e:"Grief/shock",d:"Any time — soothes wounds"},{n:"Walnut",e:"Transition/change",d:"During changes — supports adaptation"},{n:"Rock Water",e:"Rigid self-discipline",d:"Meals — softens perfectionism"}];
+const ACU={Headache:[{id:"LI4",n:"Hegu",loc:"Web between thumb & index finger",tech:"Firm circular 60s each hand",ben:"Relieves frontal headache"},{id:"GB20",n:"Feng Chi",loc:"Base of skull, 2 fingers from spine",tech:"Firm thumbs, tilt back 30s",ben:"Releases occipital tension"},{id:"ST36",n:"Zu San Li",loc:"4 fingers below kneecap",tech:"Sustained 90s each leg",ben:"Boosts energy, clears fog"}],Anxiety:[{id:"HT7",n:"Shen Men",loc:"Inner wrist crease, pinky side",tech:"Light circular 2 min each",ben:"Calms nervous system"},{id:"PC6",n:"Nei Guan",loc:"3 fingers above inner wrist",tech:"Firm press 60s each",ben:"Relieves chest tightness"},{id:"KD1",n:"Yong Quan",loc:"Ball of foot, center front",tech:"Firm 30s per foot",ben:"Grounds scattered energy"}],"Back Pain":[{id:"BL40",n:"Wei Zhong",loc:"Center of back of knee",tech:"Gentle knead 90s each",ben:"Releases lumbar pain"},{id:"GV4",n:"Ming Men",loc:"Between 2nd-3rd lumbar",tech:"Warm palm press 2 min",ben:"Strengthens lower back"},{id:"BL23",n:"Shen Shu",loc:"2 fingers from spine at waist",tech:"Bilateral thumb 60s",ben:"Core back pain"}],Fatigue:[{id:"ST36",n:"Zu San Li",loc:"4 fingers below kneecap",tech:"2 min each leg",ben:"Master energy booster"},{id:"SP6",n:"San Yin Jiao",loc:"4 fingers above inner ankle",tech:"Firm 90s each side",ben:"Builds vital essence"},{id:"GV20",n:"Bai Hui",loc:"Crown of head, center",tech:"Light circles 60s",ben:"Lifts clarity"}],Insomnia:[{id:"HT7",n:"Shen Men",loc:"Inner wrist crease",tech:"Very gentle 3 min before sleep",ben:"Calms for deep sleep"},{id:"AnMian",n:"An Mian",loc:"Behind ear, midpoint",tech:"Gentle circles 2 min",ben:"Traditional insomnia point"},{id:"SP6",n:"San Yin Jiao",loc:"4 fingers above ankle",tech:"60s lying down",ben:"Promotes restorative sleep"}],Digestion:[{id:"ST25",n:"Tian Shu",loc:"2 fingers each side of navel",tech:"Gentle bilateral 90s",ben:"Regulates intestine"},{id:"CV12",n:"Zhong Wan",loc:"Midpoint navel to sternum",tech:"Clockwise palm 2 min",ben:"Strengthens digestive fire"},{id:"SP4",n:"Gong Sun",loc:"Inner foot, 1st metatarsal",tech:"Firm 60s each",ben:"Relieves IBS"}]};
+const SUJOK={thumb:{title:"Thumb — Head & Brain",organs:"Brain, skull, sinuses, jaw, eyes, ears",points:"Tip=crown; nail=forehead; 1st joint=eyes/ears; base=cervical",treatment:"Tape mustard seeds to tip for migraines. Press nail in circles 2–3 min. Red=energise; blue=calm.",color:"#f5e4a8",tc:"#633806"},index:{title:"Index — Spine & Lungs",organs:"Spine, lungs, bronchi, thyroid",points:"Each phalanx = spinal segment; inner edge = lung",treatment:"Pressure along inner edge for breathing. Seeds at mid-joint for spine pain. Green for healing.",color:"#faeeda",tc:"#633806"},middle:{title:"Middle — Heart & Chest",organs:"Heart, pericardium, chest, ribs",points:"Tip=upper heart; mid=main heart; base=diaphragm",treatment:"Clockwise massage. Red=stimulate, blue=calm. Seeds for chest tightness.",color:"#f5c4b3",tc:"#712b13"},ring:{title:"Ring — Liver & Kidneys",organs:"Liver, gallbladder, spleen, kidneys",points:"Base=liver; inner=kidney; outer=spleen",treatment:"Firm press base for liver fatigue. Overnight mustard seeds. Yellow supports digestion.",color:"#c0dd97",tc:"#27500a"},pinky:{title:"Pinky — Reproductive & Bladder",organs:"Bladder, uterus, prostate, ovaries",points:"Tip=bladder; mid=uterus/prostate; base=ovaries",treatment:"Circular massage base 2–3 min. Blue = cooling inflammation.",color:"#b5d4f4",tc:"#0c447c"},palm:{title:"Palm — Abdominal Organs",organs:"Stomach, intestines, liver, spleen",points:"Center=stomach; right=liver; left=spleen",treatment:"Clockwise self-massage 3 min after meals. Warm compress speeds digestion.",color:"#f8e8d0",tc:"#633806"},wrist:{title:"Wrist — Pelvis & Limbs",organs:"Pelvis, lower back, hips, knees",points:"Crease=hip joint; center back=lumbar 4-5",treatment:"Circular massage for hip/back pain. Green = healing.",color:"#f5e4c0",tc:"#633806"}};
+const DASHA_PLANETS=[{p:"Ketu",y:7,c:"#6b4fc8"},{p:"Venus",y:20,c:"#e05c3a"},{p:"Sun",y:6,c:"#d4a017"},{p:"Moon",y:10,c:"#3d6eb8"},{p:"Mars",y:7,c:"#8b3a3a"},{p:"Rahu",y:18,c:"#2e9e6b"},{p:"Jupiter",y:16,c:"#b85c0a"},{p:"Saturn",y:19,c:"#2d1b4e"},{p:"Mercury",y:17,c:"#1e8a6e"}];
+
+// ── AI MODEL REGISTRY ─────────────────────────────────
+const MODELS={
+  "claude-sonnet-4-20250514":{id:"claude-sonnet-4-20250514",provider:"anthropic",name:"Claude Sonnet 4",short:"Claude S4",color:"#7b3fa0",dot:"#7b3fa0",key:"ANTHROPIC",strengths:"Deep analysis, spiritual nuance, long context",cost:{in:0.003,out:0.015}},
+  "claude-haiku-4-5-20251001":{id:"claude-haiku-4-5-20251001",provider:"anthropic",name:"Claude Haiku 4.5",short:"Haiku",color:"#6b4fc8",dot:"#6b4fc8",key:"ANTHROPIC",strengths:"Fast, cost-effective quick answers",cost:{in:0.0008,out:0.004}},
+  "gemini-2.0-flash":{id:"gemini-2.0-flash",provider:"gemini",name:"Gemini 2.0 Flash",short:"Gemini Flash",color:"#1e8a6e",dot:"#34A853",key:"GEMINI",strengths:"1M context, structured JSON, multimodal",cost:{in:0.00015,out:0.0006}},
+  "gemini-2.5-pro":{id:"gemini-2.5-pro",provider:"gemini",name:"Gemini 2.5 Pro",short:"Gemini Pro",color:"#1a6b52",dot:"#0F6E56",key:"GEMINI",strengths:"Advanced reasoning, huge context",cost:{in:0.00125,out:0.010}},
+  "deepseek-chat":{id:"deepseek-chat",provider:"deepseek",name:"DeepSeek V3",short:"DeepSeek V3",color:"#185fa5",dot:"#0C447C",key:"DEEPSEEK",strengths:"Cost-efficient, detailed analysis",cost:{in:0.00027,out:0.0011}},
+  "deepseek-reasoner":{id:"deepseek-reasoner",provider:"deepseek",name:"DeepSeek R1",short:"DeepSeek R1",color:"#0c447c",dot:"#042C53",key:"DEEPSEEK",strengths:"Chain-of-thought, complex reasoning",cost:{in:0.00055,out:0.0022}},
+  "grok-3":{id:"grok-3",provider:"xai",name:"Grok 3",short:"Grok 3",color:"#2d1b4e",dot:"#1a0a2e",key:"XAI",strengths:"Real-time data, creative insights",cost:{in:0.003,out:0.015}},
+  "grok-3-mini":{id:"grok-3-mini",provider:"xai",name:"Grok 3 Mini",short:"Grok Mini",color:"#3d2a60",dot:"#2d1b4e",key:"XAI",strengths:"Fast reasoning, cost-effective",cost:{in:0.0003,out:0.0005}}
+};
+
+// ── STATE ─────────────────────────────────────────────
+let activeUser=null,aData={},activeModel="claude-sonnet-4-20250514";
+let playing=false,activeHz=528,audioCtx=null,oscNode=null,gainNode=null;
+let musicOn=false,musicCtx=null,musicOscs=[];
+let breathTmr=null,freqTmr=null;
+let dreamEntries=[],acuSym=null,sjZone=null;
+let sessionCount=0,cmpSelModels=new Set(["claude-sonnet-4-20250514"]);
+let apiKeys={ANTHROPIC:"",GEMINI:"",DEEPSEEK:"",XAI:""};
+
+// ── API KEYS (from localStorage) ─────────────────────
+function loadKeys(){try{const s=localStorage.getItem('aeo_keys');if(s){const p=JSON.parse(s);Object.assign(apiKeys,p);}}catch(e){}}
+function saveKeys(){try{localStorage.setItem('aeo_keys',JSON.stringify(apiKeys));}catch(e){}}
+function getApiKey(modelId){const m=MODELS[modelId];if(!m)return null;return apiKeys[m.key]||null;}
+function isModelAvailable(modelId){const m=MODELS[modelId];if(!m)return false;if(m.provider==='anthropic')return!!apiKeys.ANTHROPIC;if(m.provider==='gemini')return!!apiKeys.GEMINI;if(m.provider==='deepseek')return!!apiKeys.DEEPSEEK;if(m.provider==='xai')return!!apiKeys.XAI;return false;}
+
+// ── LOADERS ──────────────────────────────────────────
+function gl(msg){document.getElementById('gl').classList.add('show');if(msg)document.getElementById('glmsg').textContent=msg;}
+function gh(){document.getElementById('gl').classList.remove('show');}
+
+// ── SCREEN NAV ────────────────────────────────────────
+const SCREENS=['s-dash','s-heal','s-acu','s-sujok','s-dream','s-chat','s-compare','s-prog','s-plans'];
+const NAV_LBL=['Dashboard','Healing','Acupressure','Su Jok','Dreams','Oracle','Compare','Progress','Plans'];
+const NAV_ICONS=['<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>','<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/>','<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>','<path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>','<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>','<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>','<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>','<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>','<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>'];
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function nav(i){show(SCREENS[i]);buildMainNav(i);}
+
+function buildMainNav(ai){
+  const el=document.getElementById('main-nav');
+  el.innerHTML=NAV_LBL.map((l,i)=>`<button class="nb${i===ai?' on':''}" onclick="nav(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${NAV_ICONS[i]}</svg>${l}</button>`).join('');
+  const navIds=['nav-dash','nav-heal','nav-acu','nav-sujok','nav-dream','nav-chat','nav-compare','nav-prog','nav-plans'];
+  navIds.forEach((nid,idx)=>{const e=document.getElementById(nid);if(e)e.innerHTML=`<div style="height:64px;"></div>`;});
+}
+
+// ── MODEL SELECTOR ────────────────────────────────────
+function buildModelSelector(){
+  const wrap=document.getElementById('model-selector-wrap');
+  const bar=document.getElementById('model-bar');
+  wrap.style.display='block';
+  const available=Object.values(MODELS).filter(m=>isModelAvailable(m.id));
+  if(available.length===0){
+    bar.innerHTML=`<span class="model-label">AI Model:</span><span style="font-size:11px;color:var(--muted);">Add API keys in Plans → Settings to enable models</span>`;
+    return;
+  }
+  bar.innerHTML=`<span class="model-label">AI Model:</span>`+available.map(m=>`<button class="model-chip${m.id===activeModel?' sel':''}" onclick="setModel('${m.id}')" title="${m.strengths}"><span class="provider-dot" style="background:${m.dot}"></span>${m.short}</button>`).join('');
+}
+
+function setModel(id){
+  activeModel=id;
+  buildModelSelector();
+  const m=MODELS[id];
+  if(m)showToast(`Switched to ${m.name} ✦`);
+}
+
+// ── AUTH ─────────────────────────────────────────────
+function googleSignIn(){
+  const name=prompt('Enter your name (Google OAuth simulation):','');
+  if(!name)return;
+  activeUser={name,email:name.toLowerCase().replace(/\s+/g,'.')+'@gmail.com',plan:'free',provider:'google'};
+  afterAuth();
+}
+function emailSignIn(){
+  const email=document.getElementById('a-email').value.trim();
+  const pw=document.getElementById('a-pw').value.trim();
+  if(!email||!pw){showToast('Email and password required','error');return;}
+  activeUser={name:email.split('@')[0],email,plan:'free',provider:'email'};
+  afterAuth();
+}
+function emailRegister(){
+  const name=document.getElementById('a-name').value.trim();
+  const email=document.getElementById('a-email').value.trim();
+  const pw=document.getElementById('a-pw').value.trim();
+  if(!name||!email||!pw){showToast('All fields required','error');return;}
+  if(pw.length<8){showToast('Password must be 8+ characters','error');return;}
+  activeUser={name,email,plan:'free',provider:'email'};
+  afterAuth();
+}
+function signOut(){activeUser=null;aData={};show('s-auth');document.getElementById('model-selector-wrap').style.display='none';document.getElementById('main-nav').innerHTML='';}
+function afterAuth(){
+  renderUB();loadKeys();buildModelSelector();
+  if(aData.energyScore){renderAll();nav(0);}
+  else{
+    document.getElementById('in-name').value=activeUser.name;
+    show('s-ob');buildMainNav(-1);
+  }
+}
+function renderUB(){
+  if(!activeUser)return;
+  const ini=activeUser.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  const html=`<div class="ubar"><div class="u-av">${ini}</div><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--ink);">${activeUser.name}</div><div style="font-size:10px;color:var(--muted);">${activeUser.email}</div></div></div>`;
+  ['ub-ob','ub-dash','ub-settings'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=html;});
+}
+
+// ── SUN SIGN CALC ─────────────────────────────────────
+function calcSign(dob){
+  if(!dob)return null;
+  const d=new Date(dob),m=d.getMonth()+1,dy=d.getDate();
+  if((m===12&&dy>=22)||(m===1&&dy<=19))return'Capricorn';
+  if((m===1&&dy>=20)||(m===2&&dy<=18))return'Aquarius';
+  if((m===2&&dy>=19)||(m===3&&dy<=20))return'Pisces';
+  if((m===3&&dy>=21)||(m===4&&dy<=19))return'Aries';
+  if((m===4&&dy>=20)||(m===5&&dy<=20))return'Taurus';
+  if((m===5&&dy>=21)||(m===6&&dy<=20))return'Gemini';
+  if((m===6&&dy>=21)||(m===7&&dy<=22))return'Cancer';
+  if((m===7&&dy>=23)||(m===8&&dy<=22))return'Leo';
+  if((m===8&&dy>=23)||(m===9&&dy<=22))return'Virgo';
+  if((m===9&&dy>=23)||(m===10&&dy<=22))return'Libra';
+  if((m===10&&dy>=23)||(m===11&&dy<=21))return'Scorpio';
+  return'Sagittarius';
+}
+function getRuler(sign){return{Aries:'Mars',Taurus:'Venus',Gemini:'Mercury',Cancer:'Moon',Leo:'Sun',Virgo:'Mercury',Libra:'Venus',Scorpio:'Mars/Pluto',Sagittarius:'Jupiter',Capricorn:'Saturn',Aquarius:'Saturn/Uranus',Pisces:'Jupiter/Neptune'}[sign]||'Saturn';}
+function updateSignPreview(){
+  const dob=document.getElementById('in-dob').value;
+  const sign=calcSign(dob);
+  if(sign){
+    const ruler=getRuler(sign);
+    document.getElementById('ob-sign-info').textContent=`Detected: ${sign} · Ruling planet: ${ruler}`;
+  }
+}
+function calcDasha(dob){
+  const total=DASHA_PLANETS.reduce((s,p)=>s+p.y,0);
+  const age=(Date.now()-new Date(dob).getTime())/31557600000;
+  let pos=age%total,cum=0;
+  return DASHA_PLANETS.map(dp=>{
+    const active=pos>=cum&&pos<cum+dp.y;
+    const r={...dp,active,remaining:active?Math.round((dp.y-(pos-cum))*10)/10:null};
+    cum+=dp.y;return r;
+  });
+}
+function getMoonPhase(){
+  const days=((Date.now()-new Date('2000-01-06').getTime())/86400000%29.53+29.53)%29.53;
+  if(days<1.85)return{n:'New Moon',e:'🌑',d:'Plant intentions — perfect for new healing rituals'};
+  if(days<7.38)return{n:'Waxing Crescent',e:'🌒',d:'Build energy — start new practices'};
+  if(days<9.22)return{n:'First Quarter',e:'🌓',d:'Take action — commit to healing'};
+  if(days<14.77)return{n:'Waxing Gibbous',e:'🌔',d:'Refine — deepen meditation'};
+  if(days<16.61)return{n:'Full Moon',e:'🌕',d:'Peak energy — charge your crystals'};
+  if(days<22.15)return{n:'Waning Gibbous',e:'🌖',d:'Release — let go of what no longer serves'};
+  if(days<24)return{n:'Last Quarter',e:'🌗',d:'Rest — gentle restorative practices'};
+  return{n:'Waning Crescent',e:'🌘',d:'Surrender — deep rest and reflection'};
+}
+
+// ── AI API CALL ───────────────────────────────────────
+async function callAI(modelId, systemPrompt, userMessage, maxTokens=800){
+  const m=MODELS[modelId];
+  if(!m)throw new Error('Unknown model');
+  const key=getApiKey(modelId);
+  if(!key)throw new Error(`No API key for ${m.name}. Add it in Plans → Settings.`);
+
+  if(m.provider==='anthropic'){
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:modelId,max_tokens:maxTokens,...(systemPrompt&&{system:systemPrompt}),messages:[{role:'user',content:userMessage}]})});
+    if(!res.ok){const e=await res.text();throw new Error(`Anthropic: ${e}`);}
+    const d=await res.json();
+    return{text:d.content[0].text,model:modelId,tokens:{in:d.usage.input_tokens,out:d.usage.output_tokens}};
+  }
+  if(m.provider==='gemini'){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${key}`;
+    const body={contents:[{role:'user',parts:[{text:userMessage}]}],generationConfig:{maxOutputTokens:maxTokens,temperature:0.7}};
+    if(systemPrompt)body.systemInstruction={parts:[{text:systemPrompt}]};
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok){const e=await res.text();throw new Error(`Gemini: ${e}`);}
+    const d=await res.json();
+    return{text:d.candidates[0].content.parts[0].text,model:modelId,tokens:{in:d.usageMetadata?.promptTokenCount||0,out:d.usageMetadata?.candidatesTokenCount||0}};
+  }
+  if(m.provider==='deepseek'){
+    const msgs=[];
+    if(systemPrompt)msgs.push({role:'system',content:systemPrompt});
+    msgs.push({role:'user',content:userMessage});
+    const res=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:modelId,messages:msgs,max_tokens:maxTokens})});
+    if(!res.ok){const e=await res.text();throw new Error(`DeepSeek: ${e}`);}
+    const d=await res.json();
+    return{text:d.choices[0].message.content,model:modelId,tokens:{in:d.usage?.prompt_tokens||0,out:d.usage?.completion_tokens||0}};
+  }
+  if(m.provider==='xai'){
+    const msgs=[];
+    if(systemPrompt)msgs.push({role:'system',content:systemPrompt});
+    msgs.push({role:'user',content:userMessage});
+    const res=await fetch('https://api.x.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:modelId,messages:msgs,max_tokens:maxTokens})});
+    if(!res.ok){const e=await res.text();throw new Error(`xAI: ${e}`);}
+    const d=await res.json();
+    return{text:d.choices[0].message.content,model:modelId,tokens:{in:d.usage?.prompt_tokens||0,out:d.usage?.completion_tokens||0}};
+  }
+  throw new Error(`Unknown provider: ${m.provider}`);
+}
+
+function calcCost(modelId,inTok,outTok){
+  const m=MODELS[modelId];if(!m)return 0;
+  return(inTok/1000)*m.cost.in+(outTok/1000)*m.cost.out;
+}
+
+// ── ANALYSIS ─────────────────────────────────────────
+async function startAnalysis(){
+  const name=document.getElementById('in-name').value.trim();
+  const dob=document.getElementById('in-dob').value;
+  const tob=document.getElementById('in-tob').value;
+  const pob=document.getElementById('in-pob').value.trim();
+  const mood=document.getElementById('in-mood').value;
+  const sleep=document.getElementById('in-sleep').value;
+  const symptom=document.getElementById('in-symptom').value;
+  if(!name||!dob||!pob){showToast('Name, date of birth, and birth place required','error');return;}
+  const sign=calcSign(dob);
+  const ruler=getRuler(sign);
+  gl(`Reading your birth chart with ${MODELS[activeModel]?.name||'AI'}...`);
+
+  const prompt=`Precise Vedic+Western astrology analysis. LOCKED: Sun sign=${sign}, Ruling planet=${ruler}.
+User: ${name}, DOB:${dob}, Time:${tob||'unknown'}, Place:${pob}, Mood:${mood||'unknown'}, Sleep:${sleep||'unknown'}, Symptom:${symptom||'none'}
+Return ONLY valid JSON no markdown:
+{"energyScore":<40-95>,"sunSign":"${sign}","dominantPlanet":"${ruler}","planetStrength":"<strong|moderate|weak>","moonSign":"<sign>","ascendant":"<sign>","nakshatra":"<name>","chakras":[{"name":"Crown","score":<0-100>,"status":"<balanced|blocked|low>"},{"name":"Third Eye","score":<0-100>,"status":"<balanced|blocked|low>"},{"name":"Throat","score":<0-100>,"status":"<balanced|blocked|low>"},{"name":"Heart","score":<0-100>,"status":"<balanced|blocked|low>"},{"name":"Solar","score":<0-100>,"status":"<balanced|blocked|low>"},{"name":"Sacral","score":<0-100>,"status":"<balanced|blocked|low>"},{"name":"Root","score":<0-100>,"status":"<balanced|blocked|low>"}],"primaryChakra":"<name>","recommendedHz":<396|417|528|639|741|852|963>,"indianFlowers":[{"name":"<f>","use":"<h>","benefit":"<b>"},{"name":"<f>","use":"<h>","benefit":"<b>"}],"bachFlowers":[{"name":"<Bach>","reason":"<why>"},{"name":"<Bach>","reason":"<why>"},{"name":"<Bach>","reason":"<why>"}],"crystals":[{"name":"<c>","chakra":"<ch>","use":"<how>"},{"name":"<c>","chakra":"<ch>","use":"<how>"},{"name":"<c>","chakra":"<ch>","use":"<how>"}],"dailyRituals":[{"time":"Dawn","title":"<n>","desc":"<d>"},{"time":"Morning","title":"<n>","desc":"<d>"},{"time":"Noon","title":"<n>","desc":"<d>"},{"time":"Evening","title":"<n>","desc":"<d>"},{"time":"Night","title":"<n>","desc":"<d>"}],"mantra":"<Sanskrit>","mantraTranslation":"<meaning>","affirmation":"<short>","dailyAction":"<action>","planetInsight":"<1 sentence>","saturnNote":"<1 sentence>"}`;
+
+  try{
+    const result=await callAI(activeModel,null,prompt,1400);
+    aData=JSON.parse(result.text.replace(/```json|```/g,'').trim());
+    aData.sunSign=sign;aData.dominantPlanet=ruler;
+    aData._model=activeModel;aData._tokens=result.tokens;
+    aData._cost=calcCost(activeModel,result.tokens.in,result.tokens.out);
+    aData._userData={name,dob,tob,pob,mood,sleep,symptom};
+  }catch(e){
+    // Fallback data
+    aData={energyScore:71,sunSign:sign,dominantPlanet:ruler,planetStrength:'strong',moonSign:'Taurus',ascendant:'Virgo',nakshatra:'Shravana',chakras:[{name:'Crown',score:70,status:'low'},{name:'Third Eye',score:62,status:'low'},{name:'Throat',score:73,status:'balanced'},{name:'Heart',score:54,status:'blocked'},{name:'Solar',score:81,status:'balanced'},{name:'Sacral',score:66,status:'balanced'},{name:'Root',score:79,status:'balanced'}],primaryChakra:'Heart',recommendedHz:528,indianFlowers:[{name:'Jasmine',use:'Diffuse at dusk',benefit:'Calms Saturn anxiety'},{name:'Marigold',use:'Place near workspace',benefit:'Invites solar warmth'}],bachFlowers:[{name:'Mustard',reason:'Saturn brings unexplained heaviness'},{name:'Olive',reason:'Capricorn overwork causes exhaustion'},{name:'Rock Water',reason:'Saturn discipline can become rigidity'}],crystals:[{name:'Garnet',chakra:'Root',use:'Hold during morning meditation'},{name:'Black Tourmaline',chakra:'Root/Crown',use:'Place at feet during sleep'},{name:'Lapis Lazuli',chakra:'Third Eye',use:'Hold during journaling'}],dailyRituals:[{time:'Dawn',title:'Sun salutation',desc:'3 rounds facing east'},{time:'Morning',title:'Saturn offering',desc:'Light lamp and offer water'},{time:'Noon',title:'Grounding walk',desc:'5 min barefoot on earth'},{time:'Evening',title:'Journaling',desc:'Write 3 completions'},{time:'Night',title:'Crystal cleanse',desc:'Garnet on Root chakra'}],mantra:'Om Sham Shanaischaraya Namah',mantraTranslation:'I bow to Saturn, lord of discipline',affirmation:'I build with patience and deserve deep rest',dailyAction:'Sit in morning sunlight 10 minutes',planetInsight:'Saturn rewards consistent effort today.',saturnNote:'Channel discipline into one healing commitment.',_model:activeModel,_tokens:{in:0,out:0},_cost:0,_userData:{name,dob,tob,pob,mood,sleep,symptom}};
+    showToast('Used offline analysis — add API key for live results','warn');
+  }
+  gh();sessionCount++;renderAll();nav(0);
+}
+
+function rerunAnalysis(){if(aData._userData){Object.entries(aData._userData).forEach(([k,v])=>{const el=document.getElementById('in-'+k);if(el)el.value=v;});show('s-ob');buildMainNav(-1);}}
+
+// ── RENDER ────────────────────────────────────────────
+function renderAll(){renderDash();renderHeal();renderAcu();renderCmpModels();renderProgress('week');renderApiKeySettings();renderDreamHistory();}
+
+function renderDash(){
+  const d=aData;
+  document.getElementById('snum').textContent=d.energyScore||'--';
+  const off=232-((d.energyScore||0)/100)*232;
+  document.getElementById('sarc').setAttribute('stroke-dashoffset',off);
+  document.getElementById('pstats').innerHTML=[['Sun Sign',d.sunSign],['Ruling Planet',`${d.dominantPlanet} (${d.planetStrength})`],['Moon Sign',d.moonSign||'—'],['Nakshatra',d.nakshatra||'—'],['Ascendant',d.ascendant||'—']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:.5px solid var(--mist2);font-size:11px;"><span style="color:var(--muted);">${k}</span><span style="font-weight:500;font-style:italic;text-align:right;max-width:140px;font-size:11px;">${v}</span></div>`).join('');
+
+  // Model badge
+  const m=MODELS[d._model||activeModel];
+  document.getElementById('model-badge').innerHTML=m?`<div class="model-perf"><span class="perf-dot" style="background:${m.dot}"></span><span style="font-family:'Cinzel',serif;font-size:10px;color:var(--ink);">${m.name}</span><span style="font-size:10px;color:var(--muted);margin-left:4px;">${m.provider}</span>${d._cost>0?`<span style="margin-left:auto;font-size:10px;color:var(--muted);">$${d._cost.toFixed(5)}</span>`:'<span style="margin-left:auto;font-size:10px;color:var(--muted);">offline</span>'}</div>`:'';
+
+  const moon=getMoonPhase();
+  document.getElementById('moon-sec').innerHTML=`<div style="text-align:center;padding:.3rem 0;"><div style="font-size:32px;margin-bottom:2px;">${moon.e}</div><div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);">${moon.n}</div><div style="font-size:11px;color:var(--muted);font-style:italic;margin-top:2px;">${moon.d}</div></div>`;
+
+  // Chakra mandala
+  const svg=document.getElementById('mandala');
+  const cx=120,cy=120,r=84;
+  let html=`<circle cx="${cx}" cy="${cy}" r="${r+16}" fill="none" stroke="rgba(201,168,76,.12)" stroke-width="1" stroke-dasharray="4,4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(201,168,76,.08)" stroke-width="1"/>`;
+  (d.chakras||[]).forEach((c,i)=>{
+    const angle=(i/7)*Math.PI*2-Math.PI/2;
+    const x=cx+Math.cos(angle)*r,y=cy+Math.sin(angle)*r;
+    const sr=(c.score/100)*16+4;const ch=CHAKRAS[i];const alpha=c.score/100;
+    html+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${ch.c}" stroke-width="${alpha*2+.4}" opacity="${alpha*.7+.2}"/>`;
+    html+=`<circle cx="${x}" cy="${y}" r="${sr}" fill="${ch.c}" opacity="${alpha*.8+.12}" stroke="${ch.c}" stroke-width=".7"/>`;
+    const lx=cx+Math.cos(angle)*(r+28),ly=cy+Math.sin(angle)*(r+28);
+    html+=`<text x="${lx}" y="${ly+3}" text-anchor="middle" font-size="7.5" fill="${ch.c}" font-family="Cinzel,serif">${c.name.slice(0,5)}</text>`;
+  });
+  html+=`<circle cx="${cx}" cy="${cy}" r="14" fill="rgba(201,168,76,.12)" stroke="#c9a84c" stroke-width=".8"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="9" fill="#c9a84c" font-family="Cinzel,serif">☸</text>`;
+  svg.innerHTML=html;
+
+  document.getElementById('cbars').innerHTML=(d.chakras||[]).map((c,i)=>{
+    const ch=CHAKRAS[i];
+    const b=c.status==='balanced'?'<span class="bdg b-ok">ok</span>':c.status==='blocked'?'<span class="bdg b-bl">blocked</span>':'<span class="bdg b-lo">low</span>';
+    return`<div class="ch-row"><div class="ch-dot" style="background:${ch.c}"></div><div class="ch-name">${c.name}</div><div class="ch-track"><div class="ch-fill" style="width:${c.score}%;background:${ch.c}"></div></div><div style="font-size:11px;font-weight:500;width:24px;text-align:right;">${c.score}</div>${b}</div>`;
+  }).join('');
+
+  const dasha=calcDasha(d._userData?.dob||'1990-01-01');
+  const active=dasha.find(x=>x.active);
+  document.getElementById('dasha-ctx').textContent=active?`Currently in ${active.p} Mahadasha — ${active.remaining} years remaining`:'Calculating Mahadasha...';
+  document.getElementById('dasha-bars').innerHTML=dasha.map(dp=>`<div class="dasha-row"><div class="dasha-p">${dp.p}${dp.active?' <span style="color:var(--teal);font-size:9px;">●</span>':''}</div><div class="dasha-track"><div class="dasha-fill" style="width:${(dp.y/20)*100}%;background:${dp.c};opacity:${dp.active?1:.4};"></div></div><div style="font-size:10px;color:var(--muted);width:32px;text-align:right;">${dp.y}yr</div></div>`).join('');
+
+  const rf=FREQS.find(f=>f.hz===d.recommendedHz)||FREQS[2];
+  document.getElementById('rec-grid').innerHTML=[
+    {i:'🔊',t:'Sound',v:d.recommendedHz+' Hz',d:rf.n},
+    {i:'🌸',t:'Flower',v:(d.indianFlowers||[])[0]?.name||'—',d:(d.indianFlowers||[])[0]?.benefit||''},
+    {i:'💎',t:'Crystal',v:(d.crystals||[])[0]?.name||'—',d:(d.crystals||[])[0]?.use||''},
+    {i:'🧘',t:'Action',v:(d.dailyAction||'').slice(0,36)+'…',d:(d.saturnNote||'').slice(0,42)+'…'}
+  ].map(r=>`<div style="border:.5px solid var(--border);border-radius:9px;padding:8px;background:var(--mist);"><div style="font-size:15px;margin-bottom:2px;">${r.i}</div><div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">${r.t}</div><div style="font-size:11px;color:var(--text);margin-top:1px;">${r.v}</div><div style="font-size:10px;color:var(--muted);font-style:italic;">${r.d}</div></div>`).join('');
+}
+
+// ── HEALING ──────────────────────────────────────────
+let flowerActiveTab='indian';
+function renderHeal(){
+  const d=aData;
+  activeHz=d.recommendedHz||528;
+  const rf=FREQS.find(f=>f.hz===activeHz)||FREQS[2];
+  document.getElementById('hz-d').textContent=activeHz+' Hz';
+  document.getElementById('hz-n').textContent=rf.n;
+  document.getElementById('fchips').innerHTML=FREQS.map(f=>`<span class="fchip${f.hz===activeHz?' sel':''}" onclick="pickHz(${f.hz},'${f.n}')">${f.hz}</span>`).join('');
+  renderFlowers('indian');
+  document.getElementById('touch-guide').innerHTML=['Place both palms over your heart center. Close eyes. Take 3 deep breaths, feeling warmth radiate.','Using fingertips, lightly tap your collarbone 7 times while exhaling slowly through the mouth.','Press your third eye (center forehead) gently with middle finger. Hold 30 seconds.','Interlace fingers, rest on crown. Breathe into skull. Hold 60 seconds.','Gently tap from shoulder to fingertip down both arms, then back up. Repeat 3 times each.'].map((s,i)=>`<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:.5px solid var(--mist2);"><div style="width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--gold2);font-family:'Cinzel',serif;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">${i+1}</div><div style="font-size:12px;line-height:1.5;">${s}</div></div>`).join('');
+}
+
+function flowerTab(el,type){flowerActiveTab=type;el.closest('.tab-bar').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderFlowers(type);}
+
+function renderFlowers(type){
+  const d=aData;const el=document.getElementById('flower-content');
+  if(type==='indian'){
+    el.innerHTML=(d.indianFlowers||[]).map(f=>`<div style="padding:7px 0;border-bottom:.5px solid var(--mist2);"><div style="font-weight:500;font-size:13px;margin-bottom:2px;">${f.name}</div><div style="font-size:11px;color:var(--muted);font-style:italic;">Use: ${f.use}</div><div style="font-size:11px;color:var(--teal);">${f.benefit}</div></div>`).join('');
+  } else {
+    const recNames=(d.bachFlowers||[]).map(b=>b.name);
+    el.innerHTML=BACH.map(b=>{const rec=(d.bachFlowers||[]).find(r=>r.name===b.n);return`<div style="border:.5px solid ${rec?'var(--gold)':'var(--border)'};border-radius:8px;padding:8px;margin-bottom:5px;background:${rec?'rgba(201,168,76,.06)':'var(--mist)'};"><div style="font-family:'Cinzel',serif;font-size:11px;color:var(--ink);margin-bottom:2px;">${b.n}${rec?' ✦':''}</div><div style="font-size:10px;color:var(--saffron);letter-spacing:.3px;margin-bottom:2px;">${b.e}</div><div style="font-size:11px;color:var(--muted);">${b.d}${rec?` — <em style="color:var(--saffron);">${rec.reason}</em>`:''}</div></div>`;}).join('');
+  }
+}
+
+// ── SOUND ────────────────────────────────────────────
+function pickHz(hz,name){activeHz=hz;document.getElementById('hz-d').textContent=hz+' Hz';document.getElementById('hz-n').textContent=name;document.querySelectorAll('.fchip').forEach((c,i)=>c.classList.toggle('sel',FREQS[i].hz===hz));if(playing){stopTone();startTone();}}
+function togglePlay(){if(playing){stopTone();document.getElementById('pbtn').textContent='▶';playing=false;clearTimeout(freqTmr);}else{startTone();document.getElementById('pbtn').textContent='⏸';playing=true;animBars();}}
+function startTone(){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();gainNode=audioCtx.createGain();gainNode.gain.setValueAtTime(.07,audioCtx.currentTime);gainNode.connect(audioCtx.destination);oscNode=audioCtx.createOscillator();oscNode.type='sine';oscNode.frequency.setValueAtTime(activeHz,audioCtx.currentTime);oscNode.connect(gainNode);oscNode.start();}catch(e){}}
+function stopTone(){try{oscNode.stop();audioCtx.close();}catch(e){}}
+function animBars(){const b=document.querySelectorAll('#fb .fb-bar');function u(){b.forEach(x=>{x.style.height=(4+Math.random()*13)+'px';});freqTmr=setTimeout(u,200);}u();}
+function toggleMusic(){if(musicOn){try{musicOscs.forEach(n=>{n.o.stop();n.lfo.stop();});musicCtx.close();}catch(e){}document.getElementById('mbtn').textContent='♪ Meditation Music';document.getElementById('mbtn').classList.remove('on');document.getElementById('mlbl').textContent='432 Hz · off';musicOn=false;}else{try{musicCtx=new(window.AudioContext||window.webkitAudioContext)();musicOscs=[[54,.018,'sine'],[108,.014,'sine'],[216,.01,'triangle'],[432,.008,'sine'],[540,.005,'triangle']].map(([f,g,t],i)=>{const o=musicCtx.createOscillator(),gn=musicCtx.createGain(),p=musicCtx.createStereoPanner();o.type=t;o.frequency.setValueAtTime(f,musicCtx.currentTime);gn.gain.setValueAtTime(g,musicCtx.currentTime);p.pan.setValueAtTime((i-2)*.2,musicCtx.currentTime);const lfo=musicCtx.createOscillator(),lg=musicCtx.createGain();lfo.frequency.setValueAtTime(.04+i*.013,musicCtx.currentTime);lg.gain.setValueAtTime(.004,musicCtx.currentTime);lfo.connect(lg);lg.connect(gn.gain);lfo.start();o.connect(gn);gn.connect(p);p.connect(musicCtx.destination);o.start();return{o,lfo};});}catch(e){}document.getElementById('mbtn').textContent='♪ Playing ♪';document.getElementById('mbtn').classList.add('on');document.getElementById('mlbl').textContent='432 Hz · on';musicOn=true;}}
+function startBreath(){const c=document.getElementById('borb'),t=document.getElementById('btxt');const ph=[{l:'Inhale',s:4000,sc:'1.3',bg:'#d4e8fb'},{l:'Hold...',s:7000,sc:'1.3',bg:'#faeeda'},{l:'Exhale',s:8000,sc:'1',bg:'#d4eddf'}];let i=0;clearTimeout(breathTmr);function run(){const p=ph[i%3];c.style.transform=`scale(${p.sc})`;c.style.background=p.bg;c.textContent=p.l;t.textContent=`${p.l} — ${p.s/1000} sec`;i++;breathTmr=setTimeout(run,p.s);}run();}
+
+// ── ACUPRESSURE ───────────────────────────────────────
+function renderAcu(){document.getElementById('acu-syms').innerHTML=Object.keys(ACU).map(s=>`<button style="padding:5px 10px;border:.5px solid var(--border);border-radius:13px;font-size:11px;cursor:pointer;background:${acuSym===s?'var(--ink)':'white'};color:${acuSym===s?'var(--gold2)':'var(--text)'};transition:all .2s;" onclick="pickAcu(this,'${s}')">${s}</button>`).join('');}
+function pickAcu(el,sym){document.querySelectorAll('#acu-syms button').forEach(b=>{b.style.background='white';b.style.color='var(--text)';});el.style.background='var(--ink)';el.style.color='var(--gold2)';acuSym=sym;const pts=ACU[sym]||[];const pos=[[42,98],[118,98],[80,148],[42,148],[118,148],[80,200]];document.getElementById('acu-body').innerHTML=`<div style="display:grid;grid-template-columns:125px 1fr;gap:10px;margin-top:8px;"><svg viewBox="0 0 148 262" style="display:block;max-width:125px;"><ellipse cx="74" cy="22" rx="18" ry="20" fill="#f8f0e0" stroke="#c9a84c" stroke-width=".8"/><line x1="74" y1="42" x2="74" y2="107" stroke="#c9a84c" stroke-width=".8"/><line x1="74" y1="56" x2="41" y2="92" stroke="#c9a84c" stroke-width=".8"/><line x1="74" y1="56" x2="107" y2="92" stroke="#c9a84c" stroke-width=".8"/><line x1="74" y1="107" x2="57" y2="182" stroke="#c9a84c" stroke-width=".8"/><line x1="74" y1="107" x2="91" y2="182" stroke="#c9a84c" stroke-width=".8"/>${pts.map((p,i)=>{const [px,py]=pos[i%pos.length];return`<g onclick="showPt(${i})" style="cursor:pointer;"><circle cx="${px}" cy="${py}" r="7" fill="#faeeda" stroke="#c9a84c" stroke-width="1" opacity=".9"/><text x="${px}" y="${py+3}" text-anchor="middle" font-size="5" fill="#633806" font-family="Cinzel,serif">${p.id.slice(0,4)}</text></g>`;}).join('')}</svg><div>${pts.map((p,i)=>`<div onclick="showPt(${i})" style="padding:5px 0;border-bottom:.5px solid var(--mist2);cursor:pointer;transition:background .2s;" onmouseover="this.style.background='rgba(201,168,76,.05)'" onmouseout="this.style.background=''"><div style="font-family:'Cinzel',serif;font-size:11px;color:var(--ink);">${p.id} — ${p.n}</div><div style="font-size:10px;color:var(--muted);">${p.loc.slice(0,42)}</div></div>`).join('')}</div></div>`;document.getElementById('acu-detail').innerHTML='';document.getElementById('acu-chat-wrap').style.display='block';document.getElementById('acu-qp').innerHTML=[`How long for ${sym}?`,'Daily frequency?','Contraindications?'].map(q=>`<span class="qp" onclick="document.getElementById('acu-inp').value='${q}'">${q}</span>`).join('');document.getElementById('acu-chat').innerHTML=`<div class="ma">I will guide you through acupressure for <strong>${sym}</strong>. Tap each point to learn the precise location and technique.</div>`;}
+function showPt(i){const pts=ACU[acuSym]||[],p=pts[i];if(!p)return;document.getElementById('acu-detail').innerHTML=`<div style="background:rgba(255,252,245,.95);border:.5px solid var(--border);border-radius:9px;padding:9px;margin-top:7px;"><div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);margin-bottom:3px;">${p.id} — ${p.n}</div><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Location: ${p.loc}</div><div style="font-size:11px;margin-bottom:3px;">Technique: ${p.tech}</div><div style="font-size:11px;color:var(--teal);">${p.ben}</div></div>`;}
+async function acuSend(){
+  const inp=document.getElementById('acu-inp'),msg=inp.value.trim();if(!msg)return;inp.value='';
+  const ca=document.getElementById('acu-chat');ca.innerHTML+=`<div class="mu">${msg}</div>`;
+  const typ=mkDots();ca.appendChild(typ);ca.scrollTop=ca.scrollHeight;
+  try{const r=await callAI(activeModel,`Expert acupressure therapist. Treating: ${acuSym}. Give 2-3 sentence practical guidance. Complementary wellness only.`,[{role:'user',content:msg}].map(m=>m.content).join('\n'),600);typ.remove();ca.innerHTML+=`<div class="ma">${r.text}<span class="model-badge-inline" style="font-size:9px;color:var(--muted);margin-left:6px;">${MODELS[activeModel]?.short||''}</span></div>`;}catch(e){typ.remove();ca.innerHTML+=`<div class="ma">Please consult a certified therapist. ${e.message}</div>`;}
+  ca.scrollTop=ca.scrollHeight;
+}
+
+// ── SUJOK ────────────────────────────────────────────
+function pickSujok(zone){sjZone=zone;const d=SUJOK[zone];if(!d)return;document.getElementById('sj-info').innerHTML=`<div style="border:.5px solid var(--border);border-radius:9px;padding:10px;margin-top:.5rem;"><div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);margin-bottom:4px;">${d.title}</div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;"><strong>Organs:</strong> ${d.organs}</div><div style="font-size:11px;margin-bottom:4px;"><strong>Points:</strong> ${d.points}</div><div style="border-radius:7px;padding:8px;font-size:11px;background:${d.color};color:${d.tc};">${d.treatment}</div></div>`;document.getElementById('sj-chat-wrap').style.display='block';document.getElementById('sj-qp').innerHTML=[`Seeds for ${d.title.split('—')[1]?.trim()||'this zone'}?`,'Color therapy here?','Session duration?'].map(q=>`<span class="qp" onclick="document.getElementById('sj-inp').value='${q.replace(/'/g,'')}'">  ${q}</span>`).join('');if(!document.getElementById('sj-chat').innerHTML)document.getElementById('sj-chat').innerHTML=`<div class="ma">You selected the ${d.title} zone. Ask me anything about Su Jok treatment here.</div>`;}
+async function sjSend(){
+  const inp=document.getElementById('sj-inp'),msg=inp.value.trim();if(!msg)return;inp.value='';
+  const ca=document.getElementById('sj-chat');ca.innerHTML+=`<div class="mu">${msg}</div>`;
+  const typ=mkDots();ca.appendChild(typ);ca.scrollTop=ca.scrollHeight;
+  try{const r=await callAI(activeModel,`Su Jok therapy expert. Zone: ${sjZone}. Cover seed selection, color therapy, points. 2-3 sentences. Complementary wellness.`,msg,600);typ.remove();ca.innerHTML+=`<div class="ma">${r.text}<span style="font-size:9px;color:var(--muted);margin-left:6px;">${MODELS[activeModel]?.short||''}</span></div>`;}catch(e){typ.remove();ca.innerHTML+=`<div class="ma">Please consult a Su Jok practitioner. ${e.message}</div>`;}
+  ca.scrollTop=ca.scrollHeight;
+}
+
+// ── DREAMS ───────────────────────────────────────────
+async function interpretDream(){
+  const title=document.getElementById('dt').value.trim();const desc=document.getElementById('dd').value.trim();const mood=document.getElementById('dm').value;const vivid=document.getElementById('dv').value;
+  if(!desc||desc.length<10){showToast('Please describe your dream','error');return;}if(!title){showToast('Please give your dream a title','error');return;}
+  gl('Interpreting your dream...');
+  const d=aData;
+  try{
+    const r=await callAI(activeModel,`Spiritual dream interpreter. User chart: Sun ${d.sunSign}, Moon ${d.moonSign||'unknown'}, Nakshatra ${d.nakshatra||'unknown'}, Planet ${d.dominantPlanet}. Return ONLY valid JSON: {"interpretation":"<3-5 sentences>","symbols":["<s1>","<s2>","<s3>"],"chakraConnections":["<c1>","<c2>"]}`,`Dream:"${desc}"\nMood:${mood}\nVividness:${vivid}`,600);
+    const parsed=JSON.parse(r.text.replace(/```json|```/g,'').trim());
+    const entry={title,desc,mood,vivid,date:new Date().toISOString(),...parsed,_model:activeModel};
+    dreamEntries.unshift(entry);
+    document.getElementById('dream-result').style.display='block';
+    document.getElementById('dream-interp').innerHTML=`<div style="font-family:'Cinzel',serif;font-size:12px;color:var(--ink);margin-bottom:4px;">${title}</div><div style="font-size:11px;color:var(--muted);font-style:italic;margin-bottom:6px;">"${desc.slice(0,80)}..."</div><div style="font-size:12px;color:var(--teal);border-left:2px solid var(--gold);padding-left:8px;line-height:1.6;">${parsed.interpretation}</div>${parsed.symbols?.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">${parsed.symbols.map(s=>`<span style="font-size:10px;padding:2px 8px;border-radius:8px;background:var(--mist);border:.5px solid var(--border);">${s}</span>`).join('')}</div>`:''}`;
+    renderDreamHistory();
+    document.getElementById('dt').value='';document.getElementById('dd').value='';
+  }catch(e){showToast('Interpretation failed: '+e.message,'error');}
+  gh();
+}
+function renderDreamHistory(){const el=document.getElementById('dream-hist');if(!el)return;el.innerHTML=dreamEntries.length?dreamEntries.slice(0,6).map(e=>`<div style="border:.5px solid var(--border);border-radius:9px;padding:9px;margin-bottom:6px;background:var(--mist);"><div style="font-size:10px;color:var(--muted);margin-bottom:3px;">${new Date(e.date).toLocaleDateString()} · ${e.mood||''} · ${MODELS[e._model]?.short||''}</div><div style="font-family:'Cinzel',serif;font-size:11px;color:var(--ink);margin-bottom:3px;">${e.title}</div>${e.interpretation?`<div style="font-size:11px;color:var(--teal);border-left:2px solid var(--gold);padding-left:7px;">${e.interpretation.slice(0,100)}...</div>`:''}</div>`).join(''):'<div style="font-size:12px;color:var(--muted);font-style:italic;">No dreams recorded yet.</div>';}
+
+// ── ORACLE CHAT ───────────────────────────────────────
+let chatHistory=[];
+function initOracle(){
+  const d=aData;
+  document.getElementById('oracle-ctx').textContent=`${d._userData?.name||'Seeker'} · ${d.sunSign} · ${d.dominantPlanet} · ${d.primaryChakra} chakra focus`;
+  document.getElementById('chat-qp').innerHTML=['Why am I drained?','Best morning ritual?','Explain my chakra status','What does my dasha say?','Crystals for my sign'].map(q=>`<span class="qp" onclick="chatQuick('${q}')">${q}</span>`).join('');
+  chatHistory=[];
+  document.getElementById('main-chat').innerHTML=`<div class="ma">Namaste ${d._userData?.name||'seeker'} ✦ Your ${d.sunSign} chart glows with ${d.dominantPlanet} energy. ${d.planetInsight||''} Your ${d.primaryChakra} chakra calls for healing today. How may I guide you?</div>`;
+}
+function chatQuick(q){document.getElementById('chat-inp').value=q;chatSend();}
+async function chatSend(){
+  const inp=document.getElementById('chat-inp'),msg=inp.value.trim();if(!msg)return;inp.value='';
+  const d=aData;const ca=document.getElementById('main-chat');
+  ca.innerHTML+=`<div class="mu">${msg}</div>`;
+  const typ=mkDots();ca.appendChild(typ);ca.scrollTop=ca.scrollHeight;
+  chatHistory.push({role:'user',content:msg});
+  const sys=`You are a compassionate Astro Energy Oracle for ${d._userData?.name||'the user'}. Chart: Sun ${d.sunSign}, Planet ${d.dominantPlanet} (${d.planetStrength}). Energy: ${d.energyScore}/100. Chakras: ${(d.chakras||[]).map(c=>`${c.name}:${c.status}(${c.score})`).join(', ')}. Primary: ${d.primaryChakra}. Nakshatra: ${d.nakshatra}. ${d.saturnNote} Give warm 2-4 sentence guidance with one healing action. Wellness only.`;
+  try{
+    const r=await callAI(activeModel,sys,chatHistory.map(m=>`${m.role}:${m.content}`).join('\n'),700);
+    chatHistory.push({role:'assistant',content:r.text});
+    const cost=calcCost(activeModel,r.tokens.in,r.tokens.out);
+    typ.remove();
+    ca.innerHTML+=`<div class="ma">${r.text}<br><span style="font-size:9px;color:var(--muted);">${MODELS[activeModel]?.name||''} · $${cost.toFixed(5)}</span></div>`;
+  }catch(e){typ.remove();ca.innerHTML+=`<div class="ma">The cosmic connection is unclear: ${e.message}</div>`;}
+  ca.scrollTop=ca.scrollHeight;
+}
+
+// ── MODEL COMPARISON ──────────────────────────────────
+function renderCmpModels(){
+  const el=document.getElementById('cmp-model-sel');
+  el.innerHTML=Object.values(MODELS).map(m=>`<button style="padding:4px 10px;border:.5px solid var(--border);border-radius:13px;font-size:10px;cursor:pointer;font-family:'Cinzel',serif;background:${cmpSelModels.has(m.id)?'var(--ink)':'white'};color:${cmpSelModels.has(m.id)?'var(--gold2)':'var(--text)'};transition:all .2s;${!isModelAvailable(m.id)?'opacity:.4;':''};" onclick="toggleCmpModel('${m.id}',this)"><span style="width:6px;height:6px;border-radius:50%;background:${m.dot};display:inline-block;margin-right:4px;"></span>${m.short}${!isModelAvailable(m.id)?' 🔑':''}</button>`).join('');
+}
+function toggleCmpModel(id,el){if(cmpSelModels.has(id)){if(cmpSelModels.size<=1)return;cmpSelModels.delete(id);el.style.background='white';el.style.color='var(--text)';}else{cmpSelModels.add(id);el.style.background='var(--ink)';el.style.color='var(--gold2)';}}
+
+async function runComparison(){
+  const available=[...cmpSelModels].filter(id=>isModelAvailable(id));
+  if(available.length===0){showToast('Add API keys in Settings to compare models','warn');return;}
+  const question=document.getElementById('cmp-q').value;
+  const d=aData;
+  const sys=`You are an Astro Energy wellness Oracle for a ${d.sunSign} with ${d.dominantPlanet} ruling. Energy: ${d.energyScore}/100. Primary chakra issue: ${d.primaryChakra}. Give 2-3 sentence personalized guidance for: "${question}". Be specific to their chart.`;
+  document.getElementById('cmp-btn').disabled=true;document.getElementById('cmp-btn').textContent='Comparing...';
+  gl('Running comparison across models...');
+  const results=await Promise.all(available.map(async modelId=>{
+    const m=MODELS[modelId];const start=Date.now();
+    try{const r=await callAI(modelId,sys,question,400);return{modelId,name:m.name,provider:m.provider,dot:m.dot,text:r.text,cost:calcCost(modelId,r.tokens.in,r.tokens.out),tokens:r.tokens,latency:Date.now()-start,error:null};}
+    catch(e){return{modelId,name:m.name,provider:m.provider,dot:m.dot,text:'',cost:0,tokens:{in:0,out:0},latency:Date.now()-start,error:e.message};}
+  }));
+  gh();document.getElementById('cmp-btn').disabled=false;document.getElementById('cmp-btn').textContent='⚡ Compare Models';
+  const el=document.getElementById('cmp-results');el.style.display='block';
+  document.getElementById('cmp-content').innerHTML=`<div style="margin-bottom:.5rem;font-size:11px;color:var(--muted);">Query: "${question}"</div>`+results.map(r=>`<div style="border:.5px solid ${r.error?'#f7c1c1':'var(--border)'};border-radius:10px;padding:10px;margin-bottom:8px;background:${r.error?'#fcebeb':'rgba(255,252,245,.9)'};">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+      <span style="width:7px;height:7px;border-radius:50%;background:${r.dot};flex-shrink:0;"></span>
+      <span style="font-family:'Cinzel',serif;font-size:11px;color:var(--ink);">${r.name}</span>
+      <span style="font-size:10px;color:var(--muted);">${r.provider}</span>
+      <span style="margin-left:auto;font-size:10px;color:var(--muted);">${r.latency}ms · $${r.cost.toFixed(5)}</span>
+    </div>
+    ${r.error?`<div style="font-size:11px;color:#a32d2d;">${r.error}</div>`:`<div style="font-size:12px;line-height:1.6;color:var(--text);">${r.text}</div><div style="font-size:10px;color:var(--muted);margin-top:5px;">${r.tokens.in} in + ${r.tokens.out} out tokens</div>`}
+  </div>`).join('');
+}
+
+// ── PROGRESS ─────────────────────────────────────────
+function renderProgress(p){
+  const d=aData,base=d.energyScore||70;
+  const lbls=p==='week'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:p==='month'?['Wk1','Wk2','Wk3','Wk4']:['Jan','Feb','Mar'];
+  const scores=lbls.map((_,i)=>Math.max(35,Math.min(95,Math.round(base+Math.sin(i*1.3+base*.05)*12))));
+  const mx=Math.max(...scores);
+  document.getElementById('prog-chart').innerHTML=`<div style="display:flex;align-items:flex-end;gap:4px;height:75px;">${scores.map((s,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;"><div style="font-size:9px;color:var(--muted);">${s}</div><div style="width:100%;border-radius:4px 4px 0 0;border:.5px solid var(--border);background:${s===mx?'var(--gold)':'var(--mist2)'};height:${(s/100)*68}px;"></div><div style="font-size:9px;color:var(--muted);">${lbls[i]}</div></div>`).join('')}</div><div style="text-align:center;font-size:10px;color:var(--muted);margin-top:4px;font-style:italic;">Energy score trend — ${p}</div>`;
+  document.getElementById('prog-stats').innerHTML=[{l:'Sessions',v:sessionCount},{l:'Dreams',v:dreamEntries.length},{l:'Model',v:MODELS[activeModel]?.short||'—'}].map(s=>`<div style="background:var(--mist);border-radius:8px;padding:8px;text-align:center;"><div style="font-family:'Cinzel',serif;font-size:18px;color:var(--ink);">${s.v}</div><div style="font-size:9px;color:var(--muted);letter-spacing:1px;">${s.l}</div></div>`).join('');
+  if(d.chakras)document.getElementById('ch-log').innerHTML=d.chakras.map((c,i)=>`<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:.5px solid var(--mist2);"><div style="width:7px;height:7px;border-radius:50%;background:${CHAKRAS[i].c};flex-shrink:0;"></div><div style="flex:1;font-size:11px;">${c.name}</div><div style="font-size:10px;color:var(--muted);">${c.score}/100</div><span class="bdg b-${c.status==='balanced'?'ok':c.status==='blocked'?'bl':'lo'}">${c.status}</span></div>`).join('');
+}
+function progTab(el,p){el.closest('.tab-bar').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderProgress(p);}
+
+// ── API KEY SETTINGS ──────────────────────────────────
+function renderApiKeySettings(){
+  const providers=[{id:'ANTHROPIC',label:'Anthropic',models:'Claude Sonnet 4, Haiku 4.5',url:'console.anthropic.com'},{id:'GEMINI',label:'Google Gemini',models:'Gemini 2.0 Flash, 2.5 Pro',url:'aistudio.google.com'},{id:'DEEPSEEK',label:'DeepSeek',models:'DeepSeek V3, R1',url:'platform.deepseek.com'},{id:'XAI',label:'xAI Grok',models:'Grok 3, Grok 3 Mini',url:'console.x.ai'}];
+  document.getElementById('api-key-settings').innerHTML=providers.map(p=>`<div style="padding:8px 0;border-bottom:.5px solid var(--mist2);">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+      <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--ink);">${p.label}</div>
+      <span style="font-size:9px;color:var(--muted);">${p.models}</span>
+      ${apiKeys[p.id]?'<span style="margin-left:auto;font-size:9px;padding:1px 6px;border-radius:6px;background:#eaf3de;color:#3b6d11;">✓ active</span>':''}
+    </div>
+    <div style="display:flex;gap:6px;">
+      <input type="password" placeholder="sk-... or AI Studio key" value="${apiKeys[p.id]||''}" onchange="updateKey('${p.id}',this.value)" style="flex:1;font-size:12px;padding:6px 10px;"/>
+      <button class="btn-sm" onclick="openLink('https://${p.url}')">Get Key ↗</button>
+    </div>
+  </div>`).join('');
+}
+function updateKey(provider,value){apiKeys[provider]=value.trim();saveKeys();buildModelSelector();renderCmpModels();showToast(value?`${provider} key saved ✦`:`${provider} key removed`);}
+function openLink(url){window.open(url,'_blank');}
+
+// ── EXPORT ────────────────────────────────────────────
+function exportProfile(){
+  const d=aData;
+  const text=`ASTRO ENERGY OS — PROFILE\n${'='.repeat(36)}\nName: ${d._userData?.name||'—'}\nDOB: ${d._userData?.dob||'—'}\nPlace: ${d._userData?.pob||'—'}\nSun Sign: ${d.sunSign}\nRuling Planet: ${d.dominantPlanet} (${d.planetStrength})\nMoon: ${d.moonSign||'—'}\nNakshatra: ${d.nakshatra||'—'}\nEnergy: ${d.energyScore}/100\n\nChakras:\n${(d.chakras||[]).map(c=>`  ${c.name}: ${c.score}/100 — ${c.status}`).join('\n')}\n\nMantra: ${d.mantra||'—'}\nAffirmation: ${d.affirmation||'—'}\nDaily Action: ${d.dailyAction||'—'}\nAI Model used: ${MODELS[d._model]?.name||'—'}\nGenerated: ${new Date().toLocaleDateString()}\nWellness tool only · Not medical advice`;
+  const a=document.createElement('a');a.href='data:text/plain,'+encodeURIComponent(text);a.download='AstroEnergyOS_Profile.txt';a.click();
+  showToast('Profile exported ✦');
+}
+
+// ── TOAST ─────────────────────────────────────────────
+function showToast(msg,type='success'){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:10px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;z-index:9999;transition:opacity .3s;background:${type==='error'?'#a32d2d':type==='warn'?'#854f0b':'var(--ink)'};color:${type==='warn'?'#faeeda':'var(--gold2)'};`;
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},2500);
+}
+
+function mkDots(){const d=document.createElement('div');d.className='ma';d.style.cssText='display:flex;gap:4px;padding:10px 12px;align-items:center;';d.innerHTML='<div class="dot"></div><div class="dot"></div><div class="dot"></div>';return d;}
+
+// ── INIT ──────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  loadKeys();
+  // Auto-login for demo
+  const saved=sessionStorage.getItem('aeo_demo');
+  if(saved){try{const u=JSON.parse(saved);activeUser=u;afterAuth();}catch(e){show('s-auth');}}
+  else{show('s-auth');}
+  // Save on nav
+  document.getElementById('s-chat').addEventListener('click',()=>{if(aData.sunSign&&!document.getElementById('main-chat').innerHTML)initOracle();},true);
+});
+
+window.addEventListener('beforeunload',()=>{if(activeUser)sessionStorage.setItem('aeo_demo',JSON.stringify(activeUser));});
+</script>
